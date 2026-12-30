@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional
 from unittest.mock import MagicMock
 
 import pytest
@@ -14,12 +13,12 @@ from doveseed.registration import (
 
 class InMemoryStorage:
     def __init__(self):
-        self.data: Dict[Email, Registration] = {}
+        self.data: dict[Email, Registration] = {}
 
     def upsert(self, registration: Registration):
         self.data[registration.email] = registration
 
-    def find(self, email: Email) -> Optional[Registration]:
+    def find(self, email: Email) -> Registration | None:
         if email in self.data:
             return self.data[email]
         return None
@@ -30,7 +29,7 @@ class InMemoryStorage:
 
 class MockTokenGenerator:
     def __init__(self):
-        self.generated_tokens: List[Token] = []
+        self.generated_tokens: list[Token] = []
 
     def __iter__(self):
         return self

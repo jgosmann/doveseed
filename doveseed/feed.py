@@ -1,6 +1,6 @@
 import urllib.request
+from collections.abc import Iterable
 from email.utils import parsedate_to_datetime
-from typing import Iterable
 from xml.etree import ElementTree
 
 from .domain_types import FeedItem

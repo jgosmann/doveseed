@@ -1,5 +1,3 @@
-from typing import Dict
-
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
@@ -13,7 +11,7 @@ from doveseed.domain_types import Action, Email, Token
 
 class ConfirmationRequester:
     def __init__(self):
-        self.tokens: Dict[Email, str] = {}
+        self.tokens: dict[Email, str] = {}
 
     def request_confirmation(
         self, email: Email, *, action: Action, confirm_token: Token
@@ -38,8 +36,8 @@ def db():
 @pytest.fixture
 def client(db, confirmation_requester):
     app.dependency_overrides[get_db] = lambda: db
-    app.dependency_overrides[get_confirmation_requester] = (
-        lambda: confirmation_requester
+    app.dependency_overrides[get_confirmation_requester] = lambda: (
+        confirmation_requester
     )
     yield TestClient(app)
     del app.dependency_overrides[get_db]

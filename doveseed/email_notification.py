@@ -1,5 +1,5 @@
+from collections.abc import Iterable
 from email.message import EmailMessage
-from typing import Iterable
 
 from typing_extensions import Protocol
 

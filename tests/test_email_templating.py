@@ -1,6 +1,5 @@
 from base64 import b64decode, b64encode
 from datetime import datetime
-from typing import Dict
 from urllib.parse import quote
 
 import pytest
@@ -15,7 +14,7 @@ from doveseed.email_templating import (
 
 
 class MockTemplateLoader(BaseLoader):
-    def __init__(self, template_sources: Dict[str, str]):
+    def __init__(self, template_sources: dict[str, str]):
         self.template_sources = template_sources
 
     def get_source(self, environment, template):
@@ -23,7 +22,7 @@ class MockTemplateLoader(BaseLoader):
 
 
 class MockBinaryLoader:
-    def __init__(self, sources: Dict[str, bytes]):
+    def __init__(self, sources: dict[str, bytes]):
         self.sources = sources
 
     def load(self, filename: str):

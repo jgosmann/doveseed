@@ -1,5 +1,5 @@
+from collections.abc import Iterable
 from datetime import datetime, timezone
-from typing import Iterable, Optional
 
 from typing_extensions import Protocol
 
@@ -7,7 +7,7 @@ from .domain_types import FeedItem
 
 
 class Storage(Protocol):
-    def get_last_seen(self) -> Optional[datetime]: ...
+    def get_last_seen(self) -> datetime | None: ...
 
     def set_last_seen(self, value: datetime) -> None: ...
 
@@ -39,7 +39,7 @@ class NewPostNotifier:
         for item in chronological:
             self._consumer(item)
 
-    def _select_new_posts(self, feed: Feed, cutoff: Optional[datetime]):
+    def _select_new_posts(self, feed: Feed, cutoff: datetime | None):
         if cutoff is None:
             return feed
         return (item for item in feed if item.pub_date > cutoff)

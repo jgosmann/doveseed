@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from email.message import EmailMessage
 from unittest.mock import MagicMock, call
 
@@ -11,12 +11,12 @@ def test_email_notifier():
     subscribers = [
         Registration(
             email=Email("mail1@test.org"),
-            last_update=datetime.utcnow(),
+            last_update=datetime.now(tz=timezone.utc),
             state=State.subscribed,
         ),
         Registration(
             email=Email("mail2@test.org"),
-            last_update=datetime.utcnow(),
+            last_update=datetime.now(tz=timezone.utc),
             state=State.subscribed,
         ),
     ]

@@ -1,9 +1,9 @@
 import ssl
-from contextlib import contextmanager
+from collections.abc import Callable, Generator
+from contextlib import AbstractContextManager, contextmanager
 from email.message import EmailMessage
 from enum import Enum
 from smtplib import SMTP, SMTP_SSL
-from typing import Callable, ContextManager, Generator
 
 
 class _EstablishedSmtpConnection:
@@ -19,7 +19,7 @@ class _NoopConnection:
         pass
 
 
-ConnectionManager = Callable[[], ContextManager[_EstablishedSmtpConnection]]
+ConnectionManager = Callable[[], AbstractContextManager[_EstablishedSmtpConnection]]
 
 
 class SslMode(Enum):
@@ -59,7 +59,7 @@ def smtp_connection(
     if _ssl_mode != SslMode.NO_SSL:
         context = ssl.create_default_context()
         context.check_hostname = check_hostname
-    connect: Callable[..., ContextManager[SMTP]]
+    connect: Callable[..., AbstractContextManager[SMTP]]
     if _ssl_mode == SslMode.TLS:
         connect = SMTP_SSL
     else:

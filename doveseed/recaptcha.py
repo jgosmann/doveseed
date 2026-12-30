@@ -2,7 +2,6 @@ import json
 import logging
 import re
 import socket
-from typing import Optional
 
 import aiohttp
 from fastapi import Request, status
@@ -38,17 +37,19 @@ class ReCaptchaMiddleware(BaseHTTPMiddleware):
                 )
         return await call_next(request)
 
-    async def verify_captcha(self, captcha: str, remote_ip: Optional[str]):
-        async with aiohttp.ClientSession() as session:
-            async with session.post(
+    async def verify_captcha(self, captcha: str, remote_ip: str | None):
+        async with (
+            aiohttp.ClientSession() as session,
+            session.post(
                 "https://www.google.com/recaptcha/api/siteverify",
                 data={
                     "secret": self._secret,
                     "response": captcha,
                     "remoteip": remote_ip,
                 },
-            ) as response:
-                result = await response.json()
+            ) as response,
+        ):
+            result = await response.json()
         if len(result.get("error-codes", [])) > 0:
             Logger.warning(result["error-codes"])
         return result["success"] and result["hostname"] in self.valid_hostnames

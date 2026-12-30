@@ -186,7 +186,7 @@ class TestTinyDbStorage:
         active = (
             Registration(
                 email=Email("mail1@test.org"),
-                last_update=datetime.utcnow(),
+                last_update=datetime.now(tz=timezone.utc),
                 state=State.subscribed,
             ),
             Registration(

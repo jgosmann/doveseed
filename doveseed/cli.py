@@ -1,6 +1,6 @@
 import json
-from datetime import datetime, timedelta
-from typing import Any, Dict
+from datetime import datetime, timedelta, timezone
+from typing import Any
 
 from jinja2 import FileSystemLoader
 from tinydb import TinyDB
@@ -13,16 +13,16 @@ from .smtp import smtp_connection
 from .storage import TinyDbStorage
 
 
-def clean_unconfirmed(config: Dict[str, Any]) -> None:
+def clean_unconfirmed(config: dict[str, Any]) -> None:
     db = TinyDB(config["db"])
     storage = TinyDbStorage(db)
     storage.drop_old_unconfirmed(
-        drop_before=datetime.utcnow()
+        drop_before=datetime.now(tz=timezone.utc)
         - timedelta(minutes=config["confirm_timeout_minutes"])
     )
 
 
-def notify_subscribers(config: Dict[str, Any]) -> None:
+def notify_subscribers(config: dict[str, Any]) -> None:
     db = TinyDB(config["db"])
     storage = TinyDbStorage(db)
     connection = smtp_connection(**config["smtp"])

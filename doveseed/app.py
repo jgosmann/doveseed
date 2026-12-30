@@ -2,7 +2,7 @@ import datetime
 import json
 from dataclasses import asdict
 from functools import cache
-from typing import Annotated, Literal, Optional, Union
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, Path, Request, status
 from fastapi.responses import PlainTextResponse
@@ -28,7 +28,7 @@ from .token_gen import gen_secure_token
 
 class Settings(BaseSettings):
     doveseed_config: str = "config.json"
-    doveseed_env: Union[Literal["production"], Literal["development"]] = "production"
+    doveseed_env: Literal["production", "development"] = "production"
 
 
 @cache
@@ -91,13 +91,13 @@ def get_registration_service(
         storage=storage,
         confirmation_requester=confirmation_requester,
         token_generator=gen_secure_token(),
-        utcnow=datetime.datetime.utcnow,
+        utcnow=lambda: datetime.datetime.now(tz=datetime.timezone.utc),
     )
 
 
 def require_bearer_token(
     authorization: Annotated[
-        Optional[str],
+        str | None,
         Header(
             description="Header providing credentials to authorize the requested operation.",
             examples=["Bearer 6RQkYl6o8aWzPe5IfGuZBA=="],

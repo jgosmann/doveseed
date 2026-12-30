@@ -73,5 +73,5 @@ class TestNewPostNotifier:
         assert sorted(datetimes) == datetimes
 
     def test_handles_empty_feed(self, storage, new_post_notifier):
-        new_post_notifier(tuple())
+        new_post_notifier(())
         assert storage.get_last_seen() is not None

@@ -1,9 +1,10 @@
 import mimetypes
 import os.path
 from base64 import b64encode
+from collections.abc import Mapping
 from dataclasses import dataclass
 from email.message import EmailMessage, Message, MIMEPart
-from typing import List, Mapping, Optional, Tuple, cast
+from typing import cast
 from urllib.parse import quote
 from uuid import uuid1
 
@@ -58,14 +59,12 @@ class EmailFromTemplateProvider:
         return self._msg_from_template(action.name, to_email, substitutions)
 
     def get_new_post_msg(self, feed_item: FeedItem, to_email: Email) -> EmailMessage:
-        substitutions = dict(
-            {
-                "display_name": self.settings.display_name,
-                "host": self.settings.host,
-                "to_email": to_email,
-                "post": feed_item,
-            }
-        )
+        substitutions = {
+            "display_name": self.settings.display_name,
+            "host": self.settings.host,
+            "to_email": to_email,
+            "post": feed_item,
+        }
 
         return self._msg_from_template("new-post", to_email, substitutions)
 
@@ -107,13 +106,13 @@ class EmailFromTemplateProvider:
 class RelatedPartInfo:
     content_id: str
     filename: str
-    content_type: Tuple[str, str]
+    content_type: tuple[str, str]
     path: str
 
 
 class _RelatedPartsCollector:
     def __init__(self, binary_loader):
-        self.parts: List[RelatedPartInfo] = []
+        self.parts: list[RelatedPartInfo] = []
         self.binary_loader = binary_loader
 
     def overlay_env(self, env: Environment):
@@ -125,8 +124,8 @@ class _RelatedPartsCollector:
         self,
         path: str,
         *,
-        filename: Optional[str] = None,
-        content_type: Optional[Tuple[str, str]] = None,
+        filename: str | None = None,
+        content_type: tuple[str, str] | None = None,
     ) -> RelatedPartInfo:
         content_id = str(uuid1())
 
@@ -136,7 +135,7 @@ class _RelatedPartsCollector:
         if content_type is None:
             raw_content_type, _ = mimetypes.guess_type(path)
             content_type = cast(
-                Tuple[str, str],
+                tuple[str, str],
                 tuple(
                     (raw_content_type or "application/octet-stream").split(
                         "/", maxsplit=1
@@ -153,7 +152,7 @@ class _RelatedPartsCollector:
         self.parts.append(part_info)
         return part_info
 
-    def assemble(self, body: Optional[Message]) -> None:
+    def assemble(self, body: Message | None) -> None:
         if not isinstance(body, MIMEPart):
             return
         for part in self.parts:

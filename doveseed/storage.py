@@ -4,7 +4,7 @@ from dataclasses import asdict, fields, is_dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from inspect import isclass
-from typing import Any, Dict, Optional, Type, Union, cast
+from typing import Any, Union, cast
 
 from tinydb import Query, TinyDB
 
@@ -26,7 +26,7 @@ class TinyDbStorage:
         self._serialize_in_place(data)
         self._tinydb.upsert(data, Query().email == registration.email)
 
-    def _serialize_in_place(self, data: Dict[str, Any]):
+    def _serialize_in_place(self, data: dict[str, Any]):
         for k, value in data.items():
             if isinstance(value, Mapping):
                 self._serialize_in_place(data[k])
@@ -37,14 +37,14 @@ class TinyDbStorage:
             elif isinstance(value, Enum):
                 data[k] = value.name
 
-    def find(self, email: Email) -> Optional[Registration]:
+    def find(self, email: Email) -> Registration | None:
         data = self._tinydb.get(Query().email == email)
         if data is None:
             return None
         self._deserialize_in_place(Registration, data)
         return Registration(**data)
 
-    def _deserialize_in_place(self, to_type: Type, data: Dict[str, Any]):
+    def _deserialize_in_place(self, to_type: type, data: dict[str, Any]):
         for field in fields(to_type):
             if data[field.name] is None:
                 continue

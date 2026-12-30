@@ -1,7 +1,7 @@
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from email.utils import getaddresses
-from typing import Callable, Iterator, Optional
 
 from typing_extensions import Protocol
 
@@ -13,14 +13,14 @@ class Registration:
     email: Email
     last_update: datetime
     state: State
-    confirm_token: Optional[Token] = None
-    confirm_action: Optional[Action] = None
+    confirm_token: Token | None = None
+    confirm_action: Action | None = None
 
 
 class Storage(Protocol):
     def upsert(self, registration: Registration) -> None: ...
 
-    def find(self, email: Email) -> Optional[Registration]: ...
+    def find(self, email: Email) -> Registration | None: ...
 
     def delete(self, email: Email) -> None: ...
 

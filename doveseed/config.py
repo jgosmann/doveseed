@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal, Optional, Union
+from typing import Literal
 
 
 @dataclass(frozen=True)
@@ -8,9 +8,7 @@ class SmtpConfig:
     user: str
     password: str
     port: int = 0
-    ssl_mode: Union[Literal["no-ssl"], Literal["start-tls"], Literal["tls"]] = (
-        "start-tls"
-    )
+    ssl_mode: Literal["no-ssl", "start-tls", "tls"] = "start-tls"
     check_hostname: bool = True
 
 
@@ -29,4 +27,4 @@ class Config:
     template_vars: TemplateVarsConfig
     email_templates: str
     confirm_timeout_minutes: int
-    smtp: Optional[SmtpConfig] = None
+    smtp: SmtpConfig | None = None

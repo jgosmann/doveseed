@@ -2,13 +2,13 @@ from base64 import b64decode, b64encode
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-from typing import NewType, Optional, Type, TypeVar
+from typing import NewType
+
+from typing_extensions import Self
 
 Email = NewType("Email", str)
 State = Enum("State", ("pending_subscribe", "subscribed", "pending_unsubscribe"))
 Action = Enum("Action", ("subscribe", "unsubscribe"))
-
-_T = TypeVar("_T", bound="Token")
 
 
 @dataclass
@@ -17,7 +17,7 @@ class FeedItem:
     link: str
     pub_date: datetime
     description: str
-    image: Optional[str]
+    image: str | None
 
 
 @dataclass
@@ -25,7 +25,7 @@ class Token:
     data: bytes
 
     @classmethod
-    def from_string(cls: Type[_T], value: str) -> _T:
+    def from_string(cls, value: str) -> Self:
         return cls(data=b64decode(value.encode("ascii")))
 
     def to_string(self) -> str:

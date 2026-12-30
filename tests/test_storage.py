@@ -1,4 +1,6 @@
+from dataclasses import make_dataclass
 from datetime import datetime, timedelta, timezone
+from typing import Any, Optional
 
 import pytest
 from tinydb import Query, TinyDB
@@ -20,6 +22,36 @@ def tiny_db_storage(tiny_db):
 
 
 class TestTinyDbStorage:
+    @pytest.mark.parametrize("annotation", ("optional", "union"))
+    @pytest.mark.parametrize("has_confirmation", (True, False))
+    def test_deserialize_optional_fields(
+        self, annotation, has_confirmation, tiny_db_storage
+    ):
+        token_type: Any
+        action_type: Any
+        if annotation == "union":
+            token_type = Token | None
+            action_type = Action | None
+        else:
+            token_type = Optional[Token]  # noqa: UP045
+            action_type = Optional[Action]  # noqa: UP045
+
+        model = make_dataclass(
+            "StoredConfirmation",
+            [("confirm_token", token_type), ("confirm_action", action_type)],
+        )
+        data = {
+            "confirm_token": {"data": "dG9rZW4="} if has_confirmation else None,
+            "confirm_action": "subscribe" if has_confirmation else None,
+        }
+
+        tiny_db_storage._deserialize_in_place(model, data)
+
+        assert data == {
+            "confirm_token": Token(b"token") if has_confirmation else None,
+            "confirm_action": Action.subscribe if has_confirmation else None,
+        }
+
     def test_upsert_of_new_entity(self, tiny_db, tiny_db_storage):
         last_update = datetime(2019, 10, 25, 13, 37)
         registration = Registration(

@@ -4,7 +4,8 @@ from dataclasses import asdict, fields, is_dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from inspect import isclass
-from typing import Any, Union, cast
+from types import UnionType
+from typing import Any, Union, cast, get_args, get_origin
 
 from tinydb import Query, TinyDB
 
@@ -50,10 +51,8 @@ class TinyDbStorage:
                 continue
 
             type_info = field.type
-            if getattr(type_info, "__origin__", None) is Union and hasattr(
-                type_info, "__args__"
-            ):
-                type_info = next(x for x in type_info.__args__ if x is not type(None))
+            if get_origin(type_info) in (Union, UnionType):
+                type_info = next(x for x in get_args(type_info) if x is not type(None))
 
             if type_info is bytes:
                 type_info = cast(type[bytes], type_info)

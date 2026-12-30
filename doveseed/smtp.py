@@ -37,7 +37,7 @@ class SslMode(Enum):
 
 @contextmanager
 def _connect_smtp(
-    host: str, port: int, *, context: ssl.SSLContext
+    host: str, port: int, *, context: ssl.SSLContext | None = None
 ) -> Generator[SMTP, None, None]:
     with SMTP(host, port) as smtp:
         if context is not None:

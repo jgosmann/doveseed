@@ -1,7 +1,7 @@
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
-from httpx import Response
+from httpx2 import Response
 from tinydb import Query, TinyDB
 from tinydb.storages import MemoryStorage
 

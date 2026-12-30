@@ -2,7 +2,7 @@ FROM python:3.13-slim AS builder
 ARG version
 
 RUN python3 -m venv venv && \
-    venv/bin/pip3 --disable-pip-version-check install gunicorn==23.0.0 uvicorn==0.32.0 'doveseed[all]'==${version}
+    venv/bin/pip3 --disable-pip-version-check install gunicorn==27.0.1 uvicorn==0.54.0 'doveseed[all]'==${version}
 
 FROM python:3.13-alpine AS runner
 

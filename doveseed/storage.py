@@ -74,7 +74,10 @@ class TinyDbStorage:
 
     def drop_old_unconfirmed(self, *, drop_before: datetime):
         def is_before(value):
-            return datetime.fromisoformat(value) < drop_before
+            parsed = datetime.fromisoformat(value)
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed < drop_before
 
         registration = Query()
         self._tinydb.remove(

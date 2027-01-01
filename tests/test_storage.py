@@ -1,3 +1,4 @@
+from base64 import b64encode
 from dataclasses import make_dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
@@ -207,9 +208,7 @@ class TestTinyDbStorage:
         tiny_db_storage.set_last_seen(now)
         assert tiny_db_storage.get_last_seen() == now
 
-    def test_last_seen_storage_with_legacy_timezone_unaware_date(
-        self, tiny_db, tiny_db_storage
-    ):
+    def test_storage_with_legacy_timezone_unaware_date(self, tiny_db, tiny_db_storage):
         now = datetime.now(tz=timezone.utc)
         tiny_db.insert(
             {"key": "last_seen", "value": now.replace(tzinfo=None).isoformat()}
@@ -217,14 +216,21 @@ class TestTinyDbStorage:
         tiny_db.insert(
             {
                 "email": "mail@test.org",
-                "last_update": now.replace(tzinfo=None).isoformat(),
-                "state": "subscribed",
-                "confirm_action": None,
-                "confirm_token": None,
+                "last_update": (now - timedelta(days=1))
+                .replace(tzinfo=None)
+                .isoformat(),
+                "state": State.pending_subscribe.name,
+                "confirm_action": Action.subscribe.name,
+                "confirm_token": {"data": b64encode(b"token").decode("ascii")},
             }
         )
         assert tiny_db_storage.get_last_seen() == now
-        assert tiny_db_storage.find("mail@test.org").last_update == now
+        assert tiny_db_storage.find("mail@test.org").last_update == now - timedelta(
+            days=1
+        )
+
+        tiny_db_storage.drop_old_unconfirmed(drop_before=now)  # verify, does not raise
+        assert tiny_db_storage.find("mail@test.org") is None
 
     def test_get_all_active_subscribers(self, tiny_db_storage):
         active = (

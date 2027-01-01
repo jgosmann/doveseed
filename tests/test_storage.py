@@ -53,7 +53,7 @@ class TestTinyDbStorage:
         }
 
     def test_upsert_of_new_entity(self, tiny_db, tiny_db_storage):
-        last_update = datetime(2019, 10, 25, 13, 37)
+        last_update = datetime(2019, 10, 25, 13, 37, tzinfo=timezone.utc)
         registration = Registration(
             email=Email("mail@test.org"),
             last_update=last_update,
@@ -71,7 +71,7 @@ class TestTinyDbStorage:
         }
 
     def test_upsert_of_existing_entity(self, tiny_db, tiny_db_storage):
-        first_update = datetime(2019, 10, 25, 13, 37)
+        first_update = datetime(2019, 10, 25, 13, 37, tzinfo=timezone.utc)
         registration = Registration(
             email=Email("mail@test.org"),
             last_update=first_update,
@@ -96,7 +96,7 @@ class TestTinyDbStorage:
         assert tiny_db_storage.find(Email("unknown@test.org")) is None
 
     def test_find_returns_matching_entity(self, tiny_db, tiny_db_storage):
-        last_update = datetime(2019, 10, 25, 13, 37)
+        last_update = datetime(2019, 10, 25, 13, 37, tzinfo=timezone.utc)
         tiny_db.insert(
             {
                 "email": "mail@test.org",
@@ -117,7 +117,9 @@ class TestTinyDbStorage:
         tiny_db.insert(
             {
                 "email": "mail@test.org",
-                "last_update": datetime(2019, 10, 25, 13, 37).isoformat(),
+                "last_update": datetime(
+                    2019, 10, 25, 13, 37, tzinfo=timezone.utc
+                ).isoformat(),
                 "state": "subscribed",
                 "confirm_action": None,
                 "confirm_token": None,
@@ -137,14 +139,14 @@ class TestTinyDbStorage:
         (
             Registration(
                 email=Email("mail@test.org"),
-                last_update=datetime(2019, 10, 25, 13, 37),
+                last_update=datetime(2019, 10, 25, 13, 37, tzinfo=timezone.utc),
                 state=State.subscribed,
                 confirm_action=None,
                 confirm_token=None,
             ),
             Registration(
                 email=Email("mail2@test.org"),
-                last_update=datetime(2019, 10, 25, 13, 38),
+                last_update=datetime(2019, 10, 25, 13, 38, tzinfo=timezone.utc),
                 state=State.pending_subscribe,
                 confirm_action=Action.subscribe,
                 confirm_token=Token(b"token"),
@@ -156,7 +158,7 @@ class TestTinyDbStorage:
         assert tiny_db_storage.find(instance.email) == instance
 
     def test_drop_old_unconfirmed(self, tiny_db_storage):
-        reference_datetime = datetime(2019, 10, 25, 13, 18)
+        reference_datetime = datetime(2019, 10, 25, 13, 18, tzinfo=timezone.utc)
         fresh = (
             Registration(
                 email=Email("mail1@test.org"),
@@ -192,7 +194,7 @@ class TestTinyDbStorage:
             tiny_db_storage.upsert(registration)
 
         tiny_db_storage.drop_old_unconfirmed(
-            drop_before=reference_datetime - timedelta(days=2)
+            drop_before=(reference_datetime - timedelta(days=2))
         )
 
         assert tuple(sorted(tiny_db_storage.all(), key=lambda r: r.email)) == fresh
@@ -212,7 +214,17 @@ class TestTinyDbStorage:
         tiny_db.insert(
             {"key": "last_seen", "value": now.replace(tzinfo=None).isoformat()}
         )
+        tiny_db.insert(
+            {
+                "email": "mail@test.org",
+                "last_update": now.replace(tzinfo=None).isoformat(),
+                "state": "subscribed",
+                "confirm_action": None,
+                "confirm_token": None,
+            }
+        )
         assert tiny_db_storage.get_last_seen() == now
+        assert tiny_db_storage.find("mail@test.org").last_update == now
 
     def test_get_all_active_subscribers(self, tiny_db_storage):
         active = (
@@ -223,7 +235,7 @@ class TestTinyDbStorage:
             ),
             Registration(
                 email=Email("mail2@test.org"),
-                last_update=datetime.now(),
+                last_update=datetime.now(tz=timezone.utc),
                 state=State.pending_unsubscribe,
                 confirm_action=Action.unsubscribe,
                 confirm_token=Token(b"token"),
@@ -232,7 +244,7 @@ class TestTinyDbStorage:
         inactive = (
             Registration(
                 email=Email("mail3@test.org"),
-                last_update=datetime.now(),
+                last_update=datetime.now(tz=timezone.utc),
                 state=State.pending_subscribe,
                 confirm_action=Action.subscribe,
                 confirm_token=Token(b"token"),

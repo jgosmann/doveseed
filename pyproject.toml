@@ -1,6 +1,6 @@
 [project]
 name = "doveseed"
-version = "2.2.0"
+version = "2.2.1"
 description = "Doveseed is a backend service for email subscriptions to RSS feeds."
 authors = [{ name = "Jan Gosmann", email = "jan@hyper-world.de" }]
 requires-python = ">=3.10.0,<4"

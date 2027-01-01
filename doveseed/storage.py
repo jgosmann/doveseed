@@ -61,6 +61,8 @@ class TinyDbStorage:
                 )
             elif type_info is datetime:
                 data[field.name] = datetime.fromisoformat(data[field.name])
+                if data[field.name].tzinfo is None:
+                    data[field.name] = data[field.name].replace(tzinfo=timezone.utc)
             elif isclass(type_info) and issubclass(type_info, Enum):
                 data[field.name] = type_info[data[field.name]]
             elif is_dataclass(type_info) and isinstance(type_info, type):
